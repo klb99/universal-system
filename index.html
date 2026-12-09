@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sal Universal · Ferramentas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--ink:#171B2E;--mute:#6B7285;--line:#DCE0E8;--blue:#2C3792;--red:#ED1C24;--bg:#F1F2F6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);font:15px/1.5 "Segoe UI",Inter,Arial,sans-serif;color:var(--ink);min-height:100vh}
+  header{background:var(--blue);border-bottom:4px solid var(--red);padding:20px 24px}
+  header .in{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:16px}
+  header img{height:44px;background:#fff;padding:6px 10px;border-radius:4px}
+  header b{display:block;color:#fff;font:800 18px Montserrat,"Segoe UI",sans-serif;letter-spacing:.02em}
+  header span{color:rgba(255,255,255,.8);font-size:13px}
+  main{max-width:880px;margin:0 auto;padding:32px 24px}
+  h1{font:800 13px Montserrat,"Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  a.card,.soon{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;text-decoration:none;color:inherit}
+  a.card{border-left:5px solid var(--blue);transition:box-shadow .15s,transform .15s}
+  a.card:hover{box-shadow:0 6px 20px rgba(23,27,46,.14);transform:translateY(-2px)}
+  .card h2,.soon h2{font:800 17px Montserrat,"Segoe UI",sans-serif;margin-bottom:4px}
+  .card p,.soon p{color:var(--mute);font-size:13.5px}
+  .card .go{display:inline-block;margin-top:12px;color:var(--blue);font-weight:700;font-size:13.5px}
+  .soon{border-style:dashed;background:transparent;opacity:.75}
+  footer{max-width:880px;margin:0 auto;padding:8px 24px 32px;color:var(--mute);font-size:12.5px}
+</style>
+</head>
+<body>
+<header><div class="in"><img src="logo-universal.png" alt="UniverSal"><div><b>Sal Universal</b><span>Ferramentas para a equipe comercial</span></div></div></header>
+<main>
+  <h1>Ferramentas</h1>
+  <div class="grid">
+    <!-- Para adicionar uma ferramenta nova: copie um bloco "card", troque o link, o título e o texto. -->
+    <a class="card" href="cotacao.html"><h2>Cotação</h2><p>Monte a cotação do cliente e gere o PDF para enviar.</p><span class="go">Abrir →</span></a>
+    <div class="soon"><h2>Em breve</h2><p>Novas ferramentas entram aqui.</p></div>
+  </div>
+</main>
+<footer>Sal Universal · uso interno da equipe e dos representantes</footer>
+</body>
+</html>

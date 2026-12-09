@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cotação UniverSal — Modelo v5</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{ --ink:#171B2E; --ink2:#4A5165; --mute:#6B7285; --line:#DCE0E8; --panel:#F1F2F6; --zebra:#F6F7FA; --screen:#E3E6EC; --blue:#2C3792; --blue-d:#1F2870; --red:#ED1C24; --sans:"Segoe UI",Inter,Arial,sans-serif; --head:Montserrat,"Segoe UI",Arial,sans-serif; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--screen);font:9pt/1.5 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+  .bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 24px;background:#fff;border-bottom:1px solid var(--line);font-size:8.5pt;color:var(--mute)}
+  .bar button{font:700 9pt var(--head);background:var(--blue);color:#fff;border:0;padding:8px 20px;cursor:pointer}
+  [contenteditable]{outline:none}
+  [contenteditable]:hover{background:#ECEEF8}
+  [contenteditable]:focus,input:focus,select:focus{background:#ECEEF8;box-shadow:0 0 0 2px var(--blue);outline:none}
+
+  [data-ph]:empty::before{content:attr(data-ph);color:#A4AABA;font-weight:400}
+  .dp{position:relative;display:inline-block;vertical-align:middle}
+  .dp input{width:30mm;font:700 8.5pt var(--head);color:var(--ink);border:1px solid #CBD0DB;border-radius:3px;background:#fff;padding:.7mm 7mm .7mm 2mm}
+  .dp input:hover{border-color:var(--blue)}
+  .dp input::placeholder{color:#A4AABA;font-weight:400}
+  .dp .ic{position:absolute;right:1px;top:1px;bottom:1px;width:6.5mm;border:0;background:none;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:0 3px 3px 0}
+  .dp .ic:hover{background:#ECEEF8}
+  .pop{display:none;position:absolute;top:calc(100% + 2mm);left:0;z-index:30;width:66mm;background:#fff;border:1px solid #CBD0DB;border-radius:8px;box-shadow:0 10px 28px rgba(23,27,46,.22);padding:3mm;text-align:left;font:500 8.5pt var(--sans);color:var(--ink)}
+  .dp.open .pop{display:block}
+  .dp[data-align=right] .pop{left:auto;right:0}
+  .pop .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:2mm}
+  .pop .hd b{font:800 9pt var(--head);text-transform:capitalize}
+  .pop .hd button{width:7mm;height:7mm;border:1px solid #D5D9E2;border-radius:4px;background:#fff;color:var(--ink2);cursor:pointer;font:600 10pt/1 var(--sans)}
+  .pop .hd button:hover{border-color:var(--blue);color:var(--blue);background:#ECEEF8}
+  .pop .nav{display:flex;gap:1mm}
+  .pop .grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:.6mm;text-align:center}
+  .pop .wd{font:700 6.5pt var(--head);letter-spacing:.06em;color:var(--mute);padding:1mm 0}
+  .pop .d{height:8mm;border:0;background:none;border-radius:50%;font:500 8.5pt var(--sans);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+  .pop .d:hover{background:#ECEEF8}
+  .pop .d.out{color:#B3B8C6}
+  .pop .d.today{box-shadow:inset 0 0 0 1.5px var(--red)}
+  .pop .d.sel{background:var(--blue);color:#fff;font-weight:700}
+  .pop .d.sel.today{box-shadow:0 0 0 1.5px #fff,0 0 0 3px var(--red)}
+  .pop .ft{display:flex;justify-content:space-between;margin-top:2mm;padding-top:2mm;border-top:1px solid var(--line)}
+  .pop .ft button{border:0;background:none;font:600 8pt var(--sans);color:var(--blue);cursor:pointer;padding:1mm 0}
+  .pop .ft button:hover{text-decoration:underline}
+  .page{position:relative;width:210mm;height:297mm;margin:24px auto;background:#fff;box-shadow:0 6px 28px rgba(23,27,46,.18);overflow:hidden;display:flex;flex-direction:column;padding:0 16mm 0 24mm}
+  .page::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8mm;background:var(--blue)}
+  .page::after{content:"";position:absolute;left:0;top:0;width:8mm;height:22mm;background:var(--red)}
+
+  .head{display:flex;justify-content:space-between;align-items:flex-start;padding-top:12mm}
+  .brand{display:flex;gap:4mm;align-items:center}
+  .brand img{height:15mm;width:auto}
+  .brand .co{font-size:7.5pt;color:var(--mute);line-height:1.45}
+  .brand .co b{display:block;font:800 10.5pt var(--head);color:var(--ink);letter-spacing:.02em}
+  .doc{text-align:right}
+  .doc h1{font:900 30pt/1 var(--head);letter-spacing:.02em;color:var(--blue)}
+  .doc p{font:600 8.5pt var(--head);margin-top:2mm}
+
+  /* painel cliente / entrega, com campos separados */
+  .panel{background:var(--panel);display:grid;grid-template-columns:1fr 1fr;gap:9mm;padding:5mm 6mm;margin-top:7mm}
+  .panel h3{display:flex;justify-content:space-between;align-items:baseline;font:800 8pt var(--head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2mm}
+  .panel h3 button{font:600 7pt var(--sans);letter-spacing:0;text-transform:none;color:var(--blue);background:none;border:0;cursor:pointer;text-decoration:underline}
+  .f{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 4mm}
+  .f label{display:block}
+  .f .w{grid-column:1/-1}
+  .f span{display:block;font:600 6.5pt var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .f input{width:100%;font:500 8.5pt var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1px solid #CBD0DB;padding:.5mm 0 .8mm;border-radius:0}
+  .f input.nm{font:700 9.5pt var(--head)}
+  .f input::placeholder{color:#A4AABA}
+
+  .meta{display:flex;justify-content:flex-start;margin:6mm 0 2.5mm;font-size:8pt;color:var(--mute)}
+  .meta b{color:var(--ink);font-family:var(--head);font-weight:800}
+
+  table{width:100%;border-collapse:collapse}
+  thead th{background:var(--blue);color:#fff;font:700 7.5pt var(--head);letter-spacing:.1em;text-transform:uppercase;text-align:left;padding:3mm 3mm}
+  th.r,td.r{text-align:right;white-space:nowrap}
+  th.c,td.c{text-align:center}
+  td{padding:2.6mm 3mm;vertical-align:top}
+  tbody tr:nth-child(even) td{background:var(--zebra)}
+  tbody tr{border-bottom:1px solid var(--line)}
+  td.n{width:10mm;color:var(--mute)}
+  td.x{width:10mm;padding:2.4mm 0 0 1mm;text-align:center}
+  .del{width:6.5mm;height:6.5mm;border:1px solid #B9BFCC;border-radius:3px;background:#fff;color:var(--ink2);cursor:pointer;font:600 12pt/1 var(--sans);display:inline-flex;align-items:center;justify-content:center;padding:0 0 .5mm}
+  .del:hover{border-color:var(--red);color:var(--red);background:#FDECEC}
+  select.prod{width:100%;font:600 9pt var(--sans);color:var(--ink);border:1px solid #CBD0DB;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232C3792' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 8px center;padding:1.2mm 7mm 1.2mm 2mm;appearance:none;-webkit-appearance:none;border-radius:2px;cursor:pointer}
+  .iodo{display:inline-flex;align-items:center;gap:1.5mm;margin-top:1.5mm;font-size:8pt;color:var(--ink2);cursor:pointer;user-select:none}
+  .iodo input{accent-color:var(--blue);width:3.2mm;height:3.2mm}
+  .iodo-txt{display:none;font-size:8pt;color:var(--ink2);margin-top:1mm}
+  tr.add{border:0} tr.add td{background:none!important;font-size:8pt;padding-top:2mm}
+  .nb{color:var(--blue);font-weight:600;cursor:pointer}
+
+  .sum{display:grid;grid-template-columns:minmax(0,1fr) 78mm;gap:10mm;margin-top:5mm;align-items:start}
+  .due .lab{font:800 8pt var(--head);letter-spacing:.08em;text-transform:uppercase}
+  .due .big{font:500 24pt/1.1 var(--sans);margin:2mm 0 1.5mm;padding-bottom:2mm;border-bottom:2px solid var(--ink);display:inline-block;min-width:62mm}
+  .prazos{display:grid;gap:1.5mm;width:100%}
+  .pz{display:flex;flex-wrap:wrap;align-items:center;gap:1.5mm;font-size:8pt;color:var(--mute)}
+  .pz>b{font:700 8pt var(--head);color:var(--ink);min-width:17mm}
+  .bx input{width:20mm;font:600 8.5pt var(--sans);color:var(--ink);text-align:center;border:1px solid #CBD0DB;border-radius:2px;background:#fff;padding:.7mm 1mm}
+  .pz button{font:600 8pt var(--sans);border-radius:3px;cursor:pointer;border:1px solid #B9BFCC;background:#fff;color:var(--blue);height:6mm}
+  .pz .mais{width:6mm;font-size:11pt;line-height:1;padding:0 0 .4mm}
+  .pz .mais:hover{border-color:var(--blue);background:#ECEEF8}
+  .pz .zera{margin-left:auto;padding:0 2.5mm;color:var(--ink2)}
+  .pz .zera:hover{border-color:var(--red);color:var(--red);background:#FDECEC}
+  .tot div{display:flex;justify-content:space-between;padding:1.6mm 3mm;font-size:8.5pt}
+  .tot dt{color:var(--ink2)}
+  .tot div+div{border-top:1px solid var(--line)}
+  .tot .grand{background:var(--red);color:#fff;font:800 10pt var(--head);border:0;margin-top:2mm;padding:3mm}
+  .tot .grand dt{color:#fff}
+
+  .info{display:grid;grid-template-columns:1fr 52mm;gap:8mm;margin-top:5mm}
+  .info h3{font:800 8.5pt var(--head);margin-bottom:2mm}
+  .obs{font-size:8.5pt;color:var(--ink2);line-height:1.6;min-height:16mm;border-left:3px solid var(--blue);padding:1mm 0 1mm 4mm}
+  .sig{text-align:center}
+  .sig .l{margin-top:3mm;font:800 14pt/1.25 var(--head);color:var(--ink)}
+  .sig small{display:block;font-size:7.5pt;color:var(--mute)}
+
+  .thanks{margin-top:auto;margin-bottom:5mm;text-align:center;font:italic 500 12pt Georgia,serif;color:var(--ink2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:3mm 0}
+  .foot{margin:0 -16mm 0 -24mm;background:var(--blue-d);color:#fff;display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:6mm;padding:5mm 16mm 5mm 24mm;font-size:7.5pt;line-height:1.5;border-top:3px solid var(--red)}
+  .foot b{display:block;font:800 7pt var(--head);letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-bottom:.5mm}
+
+  @media print{
+    body{background:#fff} .bar,.noprint,.del,.panel h3 button{display:none!important}
+    .page{margin:0;box-shadow:none}
+    [contenteditable]:hover{background:none}
+    @page{size:A4;margin:0}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .f input{border-bottom-color:transparent}
+    .pz button{display:none}
+    .bx input{border-color:transparent;width:auto;padding:0;text-align:left;field-sizing:content}
+    .bx:has(input:placeholder-shown){display:none}
+    .bx+.bx::before{content:'/ '}
+    .bx{display:inline-flex;gap:1.5mm}
+    .f input::placeholder{color:transparent}
+    select.prod{border-color:transparent;background-image:none;padding-left:0}
+    [data-ph]:empty::before{content:none}
+    .dp input{border-color:transparent;background:none;padding:0;width:auto;field-sizing:content}
+    .dp input::placeholder{color:transparent}
+    .dp .ic,.pop{display:none!important}
+    .iodo input{display:none} .iodo{display:none} .iodo-txt{display:block}
+    td.x{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="bar"><span><a href="index.html" style="color:#2C3792;font-weight:700;text-decoration:none">← Início</a> &nbsp;·&nbsp; Cotação · a entrega copia o cliente até você editá-la</span><button onclick="window.print()">Gerar PDF</button></div>
+
+<div class="page">
+  <header class="head">
+    <div class="brand">
+      <img src="logo-universal.png" alt="UniverSal">
+      <div class="co"><b contenteditable>SAL UNIVERSAL</b><span contenteditable>L Roberto dos Santos Ltda</span><br><span contenteditable>CNPJ 34.627.663/0001-52 · IE 20.523.800-9</span><br><span contenteditable>Rua Tereza Leite, 03, Nova Betânia · Mossoró/RN</span></div>
+    </div>
+    <div class="doc"><h1>COTAÇÃO</h1><p>Data: <span class="dp" data-align="right" id="dtEmissao"></span></p></div>
+  </header>
+
+  <section class="panel">
+    <div>
+      <h3>Cotação para</h3>
+      <div class="f" id="cli">
+        <label class="w"><span>Cliente</span><input class="nm" data-k="nome" placeholder="Nome ou razão social"></label>
+        <label><span>CNPJ</span><input data-k="doc" placeholder="00.000.000/0000-00"></label>
+        <label><span>A/C</span><input data-k="ac" placeholder="Nome do contato"></label>
+        <label class="w"><span>Endereço</span><input data-k="end" placeholder="Rua, número, bairro"></label>
+        <label><span>Cidade / UF</span><input data-k="cid" placeholder="Cidade / UF"></label>
+        <label><span>Fone</span><input data-k="fone" placeholder="(00) 00000-0000"></label>
+        <label class="w"><span>E-mail</span><input data-k="mail" placeholder="email@empresa.com.br"></label>
+      </div>
+    </div>
+    <div>
+      <h3>Entregar em <button class="noprint" onclick="espelharTudo()">copiar dados da cotação</button></h3>
+      <div class="f" id="ent">
+        <label class="w"><span>Local / nome</span><input class="nm" data-k="nome" placeholder="Local de entrega"></label>
+        <label class="w"><span>Endereço</span><input data-k="end" placeholder="Rua, número, bairro"></label>
+        <label><span>Cidade / UF</span><input data-k="cid" placeholder="Cidade / UF"></label>
+        <label><span>Fone</span><input data-k="fone" placeholder="(00) 00000-0000"></label>
+        <label class="w"><span>E-mail</span><input data-k="mail" placeholder="email@empresa.com.br"></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="meta">
+    <span>Validade: <span class="dp" id="dtValidade"></span></span>
+  </div>
+
+  <table id="items">
+    <thead><tr><th>Nº</th><th>Produto</th><th class="r">Preço un.</th><th class="c">Qtd.</th><th class="c">Un.</th><th class="r">Total</th><th class="x"></th></tr></thead>
+    <tbody>
+      <tr class="add noprint"><td colspan="7"><span class="nb" onclick="addRow()">+ adicionar produto</span></td></tr>
+    </tbody>
+  </table>
+
+  <section class="sum">
+    <div class="due">
+      <div class="lab">Total a pagar</div>
+      <div class="big" id="big">R$ 0,00</div>
+      <div class="prazos">
+        <div class="pz" id="pz-sal" data-ini=""><b>Sal para:</b><button class="mais" title="Adicionar prazo" onclick="addBox('pz-sal')">+</button><button class="zera" title="Voltar ao formato inicial" onclick="zerar('pz-sal')">reiniciar</button></div>
+        <div class="pz" id="pz-frete" data-ini=""><b>Frete para:</b><button class="mais" title="Adicionar prazo" onclick="addBox('pz-frete')">+</button><button class="zera" title="Voltar ao formato inicial" onclick="zerar('pz-frete')">reiniciar</button></div>
+      </div>
+    </div>
+    <dl class="tot">
+      <div><dt>Subtotal</dt><dd id="subtotal">0,00</dd></div>
+      <div><dt>Desconto</dt><dd contenteditable id="discount" data-ph="0,00"></dd></div>
+      <div class="grand"><dt>TOTAL</dt><dd id="grand">R$ 0,00</dd></div>
+    </dl>
+  </section>
+
+  <section class="info">
+    <div>
+      <h3>Observações</h3>
+      <div class="obs" contenteditable data-ph="Escreva aqui as observações da cotação (condições, prazo de entrega, etc.)"></div>
+    </div>
+    <div class="sig">
+      <h3 style="text-align:center">Atendimento</h3>
+      <div class="l" contenteditable data-ph="Nome do atendente"></div>
+    </div>
+  </section>
+
+  <div class="thanks" contenteditable>Obrigado pela preferência!</div>
+
+  <footer class="foot">
+    <div><b>Escritório</b><span contenteditable>Rua Tereza Leite, 03, Nova Betânia<br>Mossoró/RN · CEP 59612-050</span></div>
+    <div><b>Unidade industrial</b><span contenteditable>Rodovia RN 012, km 03, s/n, Centro<br>Grossos/RN · CEP 59675-000</span></div>
+    <div><b>Contato</b><span contenteditable>(84) 99654-8112<br>contato@saluniversal.com.br</span></div>
+  </footer>
+</div>
+
+<script>
+  // ---- produtos (a linha tracejada separa o que produzimos do que terceirizamos)
+  const PROPRIOS = ["Sal Moido 25kg","Sal Grosso 25kg","Sal Moido BIGBAG 1000kg","Sal Grosso BIGBAG 1000kg","Sal Moido BIGBAG 1500kg","Sal Grosso BIGBAG 1500kg"];
+  const TERCEIROS = ["Sal Refinado 30x1 30kg/fardo","Sal Triturado 30x1 30kg/fardo","Sal Churrasco 30x1 30kg/fardo","Sal Micronizado 30x1 30kg/fardo","Sal Refinado 25kg","Sal Churrasco 25kg"];
+  const unidade = p => /BIGBAG/i.test(p) ? 'bb' : /fardo/i.test(p) ? 'fd' : 'sc';
+  const opt = p => `<option>${p}</option>`;
+  const SELECT = `<select class="prod"><option value="" disabled selected>Selecione o produto…</option>${PROPRIOS.map(opt).join('')}<option disabled>────────────────────</option>${TERCEIROS.map(opt).join('')}</select>`;
+
+  const fmt = n => n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const num = s => parseFloat(String(s).replace(/\./g,'').replace(',','.')) || 0;
+  const rows = () => [...document.querySelectorAll('#items tbody tr:not(.add)')];
+
+  function addRow(produto='', preco='', qtd='', iodo=false){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="n"></td>
+      <td>${SELECT}<label class="iodo"><input type="checkbox"> Com iodo</label><div class="iodo-txt"></div></td>
+      <td class="r" contenteditable data-p data-ph="0,00">${preco}</td><td class="c" contenteditable data-q data-ph="0">${qtd}</td><td class="c un" contenteditable data-ph="un"></td>
+      <td class="r sub">0,00</td><td class="x"><button class="del" title="Remover" onclick="this.closest('tr').remove();calc()">×</button></td>`;
+    document.querySelector('#items tbody tr.add').before(tr);
+    const sel = tr.querySelector('select');
+    if(produto){ sel.value = produto; tr.querySelector('.un').textContent = unidade(produto); }
+    tr.querySelector('input[type=checkbox]').checked = iodo;
+    calc();
+  }
+
+  function calc(){
+    let sub = 0;
+    rows().forEach((tr,i)=>{
+      tr.querySelector('.n').textContent = String(i+1).padStart(2,'0');
+      const v = num(tr.querySelector('[data-q]').textContent) * num(tr.querySelector('[data-p]').textContent);
+      tr.querySelector('.sub').textContent = fmt(v); sub += v;
+      const com = tr.querySelector('input[type=checkbox]').checked;
+      tr.querySelector('.iodo-txt').textContent = com ? 'Com iodo' : 'Sem iodo';
+    });
+    const t = 'R$ ' + fmt(sub - num(discount.textContent));
+    subtotal.textContent = fmt(sub); grand.textContent = t; big.textContent = t;
+  }
+
+  // ---- entrega espelha a cotação até ser editada à mão
+  const cli = document.getElementById('cli'), ent = document.getElementById('ent');
+  function espelhar(k){ const o = ent.querySelector(`[data-k=${k}]`), i = cli.querySelector(`[data-k=${k}]`); if(o && i){ o.value = i.value; delete o.dataset.manual; } }
+  function espelharTudo(){ ent.querySelectorAll('[data-k]').forEach(o => espelhar(o.dataset.k)); }
+  ent.addEventListener('input', e => { if(e.target.dataset.k) e.target.dataset.manual = 1; });
+  cli.addEventListener('input', e => { const k = e.target.dataset.k, o = ent.querySelector(`[data-k=${k}]`); if(o && !o.dataset.manual) o.value = e.target.value; });
+
+  document.addEventListener('change', e => {
+    if(e.target.matches('select.prod')){ e.target.closest('tr').querySelector('.un').textContent = unidade(e.target.value); }
+    calc();
+  });
+  document.addEventListener('input', calc);
+
+  // ---- prazos de Sal e de Frete: caixas com + e reiniciar
+  function addBox(id, v='', foco=true){
+    const l = document.getElementById(id), w = document.createElement('span');
+    w.className = 'bx'; w.innerHTML = '<input placeholder="ex.: 28 dias" value="'+v+'">';
+    l.querySelector('.mais').before(w); if(foco && !v) w.firstChild.focus();
+  }
+  function zerar(id){
+    const l = document.getElementById(id);
+    l.querySelectorAll('.bx').forEach(b => b.remove()); addBox(id, l.dataset.ini, false);
+  }
+  zerar('pz-sal'); zerar('pz-frete');
+
+
+  // ---- calendário das datas (Data e Validade)
+  (function(){
+    const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const pad = n => String(n).padStart(2,'0');
+    const fmtD = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+    const parse = t => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t.trim()); if(!m) return null; const d = new Date(+m[3], +m[2]-1, +m[1]); return d.getMonth()===+m[2]-1 ? d : null; };
+    const same = (a,b) => a && b && a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+    const ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+
+    document.querySelectorAll('.dp').forEach(dp => {
+      dp.innerHTML = `<input class="dt" placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric" autocomplete="off"><button type="button" class="ic noprint" title="Abrir calendário" aria-label="Abrir calendário">${ICON}</button><div class="pop" role="dialog" aria-label="Calendário"></div>`;
+      const inp = dp.querySelector('input'), btn = dp.querySelector('.ic'), pop = dp.querySelector('.pop');
+      let view = new Date(); view.setDate(1);
+
+      function draw(){
+        const sel = parse(inp.value), hoje = new Date();
+        const first = new Date(view.getFullYear(), view.getMonth(), 1), start = new Date(first); start.setDate(1 - first.getDay());
+        let h = `<div class="hd"><div class="nav"><button type="button" data-a="-12" title="Ano anterior">«</button><button type="button" data-a="-1" title="Mês anterior">‹</button></div><b>${MESES[view.getMonth()]} ${view.getFullYear()}</b><div class="nav"><button type="button" data-a="1" title="Próximo mês">›</button><button type="button" data-a="12" title="Próximo ano">»</button></div></div><div class="grid7">`;
+        h += ['D','S','T','Q','Q','S','S'].map(x=>`<div class="wd">${x}</div>`).join('');
+        for(let i=0;i<42;i++){
+          const d = new Date(start); d.setDate(start.getDate()+i);
+          const c = ['d', d.getMonth()!==view.getMonth()?'out':'', same(d,hoje)?'today':'', same(d,sel)?'sel':''].join(' ');
+          h += `<button type="button" class="${c}" data-t="${d.getTime()}">${d.getDate()}</button>`;
+        }
+        pop.innerHTML = h + `</div><div class="ft"><button type="button" data-f="hoje">Hoje</button><button type="button" data-f="limpar">Limpar</button></div>`;
+      }
+      const abrir = () => { document.querySelectorAll('.dp.open').forEach(o=>o!==dp&&o.classList.remove('open')); const d = parse(inp.value) || new Date(); view = new Date(d.getFullYear(), d.getMonth(), 1); draw(); dp.classList.add('open'); };
+      const fechar = () => dp.classList.remove('open');
+      btn.addEventListener('click', e => { e.stopPropagation(); dp.classList.contains('open') ? fechar() : abrir(); });
+      inp.addEventListener('focus', abrir);
+      inp.addEventListener('input', () => {
+        let v = inp.value.replace(/\D/g,'').slice(0,8);
+        if(v.length>4) v = v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4); else if(v.length>2) v = v.slice(0,2)+'/'+v.slice(2);
+        inp.value = v; const d = parse(v); if(d){ view = new Date(d.getFullYear(), d.getMonth(), 1); draw(); }
+      });
+      pop.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = e.target.closest('button'); if(!b) return;
+        if(b.dataset.a){ view = new Date(view.getFullYear(), view.getMonth() + (+b.dataset.a), 1); draw(); }
+        else if(b.dataset.t){ inp.value = fmtD(new Date(+b.dataset.t)); fechar(); }
+        else if(b.dataset.f==='hoje'){ inp.value = fmtD(new Date()); fechar(); }
+        else if(b.dataset.f==='limpar'){ inp.value = ''; fechar(); }
+      });
+      dp.addEventListener('keydown', e => { if(e.key==='Escape'){ fechar(); inp.blur(); } });
+    });
+    document.addEventListener('click', e => document.querySelectorAll('.dp.open').forEach(o => { if(!o.contains(e.target)) o.classList.remove('open'); }));
+  })();
+
+  addRow();
+</script>
+</body>
+</html>
